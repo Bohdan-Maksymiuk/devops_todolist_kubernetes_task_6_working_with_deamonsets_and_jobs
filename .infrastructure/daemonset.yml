@@ -18,13 +18,23 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
+              next_request=$(date +%s)
               while true; do
                 echo "$(date -u) Requesting ToDo app"
                 curl --fail --show-error --silent --connect-timeout 2 --max-time 4 \
                   http://todoapp-service.todoapp.svc.cluster.local/
                 status=$?
                 echo "curl exit code: $status"
-                sleep 5
+                next_request=$((next_request + 5))
+                now=$(date +%s)
+                # Skip missed slots if the process was delayed beyond a deadline.
+                while [ "$next_request" -lt "$now" ]; do
+                  next_request=$((next_request + 5))
+                done
+                delay=$((next_request - now))
+                if [ "$delay" -gt 0 ]; then
+                  sleep "$delay"
+                fi
               done
           resources:
             requests:

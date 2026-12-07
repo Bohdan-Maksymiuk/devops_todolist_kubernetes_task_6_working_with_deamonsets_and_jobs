@@ -44,10 +44,14 @@ kubectl -n mateapp logs -l app=todoapp-curl --all-containers=true --prefix=true 
 
 The desired, current and ready counts should match, with one Pod per eligible
 node. Nodes with untolerated taints (such as dedicated control-plane nodes) do
-not run these Pods. The container makes a request, logs the response and curl
-exit code, then sleeps for five seconds before the next request. A failed
-request is logged and the loop continues. Each request has a four-second
-timeout so an unavailable service cannot stall the loop indefinitely.
+not run these Pods. The container starts requests on a five-second cadence,
+logs the response and curl exit code, and sleeps only for the time remaining
+until the next deadline. Request duration therefore does not accumulate in the
+interval. A failed request is logged and the loop continues. Each request has
+a four-second timeout so an unavailable service cannot stall the loop
+indefinitely. If the process is delayed past a deadline, it skips missed slots
+and resumes on the next five-second slot. Compare consecutive request timestamps
+in the logs to verify the cadence; operating-system scheduling may add jitter.
 
 Expected successful log excerpt (illustrative; collect actual logs with the
 command above):
