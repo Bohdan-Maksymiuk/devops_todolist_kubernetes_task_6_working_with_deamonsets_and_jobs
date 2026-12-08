@@ -10,8 +10,7 @@ the images from Docker Hub. The cluster must provide DNS and allow traffic from
 The existing manifests deploy the app and service into `todoapp`. The new
 DaemonSet and CronJob run in `mateapp` and reach that service using
 `http://todoapp-service.todoapp.svc.cluster.local` (port 80 forwards to app port
-8080). Both use `ikulyk404/busyboxplus:curl`, the BusyBox curl image already used
-by this repository.
+8080). Both use the task-required image reference `busyboxplus:curl`.
 
 ```sh
 kubectl apply -f .infrastructure/namespace.yml
